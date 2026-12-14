@@ -1,6 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, CSSProperties, KeyboardEvent, MouseEvent, ReactNode, Ref } from "react";
 import { cn } from "../../lib/cn";
+import { formatPercent, t } from "../../lib/i18n";
 import { ariaShortcut, formatShortcut, isTypingTarget, matchesShortcut, parseShortcut } from "../../lib/shortcut";
 
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
@@ -275,7 +276,7 @@ export function Button(props: ButtonProps) {
       )}
       {loading ? <Spinner /> : error ? <CrossIcon /> : success ? <CheckIcon /> : hasProgress ? null : leftIcon}
       {announces ? <span aria-live="polite">{label}</span> : label}
-      {hasProgress && <span className="tabular-nums">%{percent}</span>}
+      {hasProgress && <span className="tabular-nums">{formatPercent(percent)}</span>}
       {!loading && !success && !error && !hasProgress && rightIcon}
       {parsed && !loading && !success && !error && !hasProgress && (
         <kbd aria-hidden="true" className="ml-0.5 rounded border border-current/30 px-1 font-sans text-[0.75em] font-normal opacity-70 pointer-coarse:hidden">
@@ -443,7 +444,7 @@ export const CONFIRM_GUARD_MS = 350;
  */
 export function ConfirmButton({
   onConfirm,
-  confirmText = "Emin misin? Tekrar bas",
+  confirmText = t("Emin misin? Tekrar bas", "Sure? Press again"),
   confirmTimeout = 3000,
   variant = "secondary",
   children,
@@ -489,7 +490,7 @@ export function ConfirmButton({
       </Button>
       {/* Odaktaki butonun yazısı değişince ekran okuyucu bunu her zaman söylemez; ayrıca duyurulur */}
       <span className="sr-only" aria-live="assertive">
-        {armed ? "Onaylamak için tekrar basın, vazgeçmek için Esc" : ""}
+        {armed ? t("Onaylamak için tekrar basın, vazgeçmek için Esc", "Press again to confirm, Esc to cancel") : ""}
       </span>
     </>
   );

@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, FocusEvent, KeyboardEvent, MouseEvent, PointerEvent, ReactNode } from "react";
 import { cn } from "../../lib/cn";
+import { formatPercent, lang, t } from "../../lib/i18n";
 import { Spinner } from "../Button/Button";
 
 /** "loading": işlem sürüyor (spinner, kendiliğinden kapanmaz). toast.promise bunu kullanır. */
@@ -16,16 +17,16 @@ export type ToastId = string | number;
  */
 export type ToastCloseReason = "timeout" | "close" | "action" | "secondaryAction" | "swipe" | "escape" | "dismiss" | "dismissAll";
 
-/** Kapanma nedenlerinin kullanıcıya gösterilecek Türkçe karşılıkları (ör. geçmiş listesinde) */
+/** Kapanma nedenlerinin kullanıcıya gösterilecek karşılıkları, sayfanın dilinde (ör. geçmiş listesinde) */
 export const TOAST_CLOSE_REASON_LABELS: Record<ToastCloseReason, string> = {
-  timeout: "süre doldu",
-  close: "× ile kapatıldı",
-  action: "eylem düğmesine basıldı",
-  secondaryAction: "ikinci eylem düğmesine basıldı",
-  swipe: "kaydırılarak kapatıldı",
-  escape: "Esc ile kapatıldı",
-  dismiss: "kodla kapatıldı",
-  dismissAll: "tümü kapatıldı",
+  timeout: t("süre doldu", "timed out"),
+  close: t("× ile kapatıldı", "closed with ×"),
+  action: t("eylem düğmesine basıldı", "action button pressed"),
+  secondaryAction: t("ikinci eylem düğmesine basıldı", "secondary action pressed"),
+  swipe: t("kaydırılarak kapatıldı", "swiped away"),
+  escape: t("Esc ile kapatıldı", "closed with Esc"),
+  dismiss: t("kodla kapatıldı", "closed by code"),
+  dismissAll: t("tümü kapatıldı", "all dismissed"),
 };
 
 export interface ToastOptions {
@@ -211,7 +212,7 @@ export function ToastProvider({
   max = 4,
   stack = false,
   historyLimit = 20,
-  label = "Bildirimler",
+  label = t("Bildirimler", "Notifications"),
   hotkey = "F8",
 }: ToastProviderProps) {
   const [items, setItems] = useState<ToastItem[]>([]);
@@ -440,7 +441,7 @@ export function ToastProvider({
           )}
           {queued > 0 && (
             <p className="glass-strong pointer-events-auto rounded-full px-3 py-1 text-xs text-fg-muted">
-              +{queued} bildirim sırada
+              {t(`+${queued} bildirim sırada`, `+${queued} more queued`)}
             </p>
           )}
         </div>
@@ -683,7 +684,7 @@ export function Toast({
               <span aria-hidden="true" data-testid="toast-count" className="ml-1.5 inline-block rounded-full bg-primary-soft px-1.5 align-[1px] text-xs font-medium text-primary tabular-nums">
                 ×{count}
               </span>
-              <span className="sr-only"> ({count}. kez)</span>
+              <span className="sr-only"> {t(`(${count}. kez)`, `(${count} times)`)}</span>
             </>
           )}
         </p>
@@ -695,14 +696,14 @@ export function Toast({
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={Math.round(Math.min(1, Math.max(0, progress)) * 100)}
-              aria-label={typeof title === "string" ? title : "İlerleme"}
+              aria-label={typeof title === "string" ? title : t("İlerleme", "Progress")}
               className="h-1.5 flex-1 overflow-hidden rounded-full bg-border"
             >
               <div className="h-full rounded-full bg-primary transition-[width] duration-300" style={{ width: `${Math.min(1, Math.max(0, progress)) * 100}%` }} />
             </div>
             {/* Yüzde her değiştiğinde ekran okuyucu okumasın diye gizli; değer progressbar'da */}
             <span aria-hidden="true" className="w-9 text-right text-xs text-fg-muted tabular-nums">
-              %{Math.round(Math.min(1, Math.max(0, progress)) * 100)}
+              {formatPercent(Math.round(Math.min(1, Math.max(0, progress)) * 100))}
             </span>
           </div>
         )}
@@ -747,7 +748,7 @@ export function Toast({
         <button
           type="button"
           onClick={() => onDismiss("close")}
-          aria-label="Bildirimi kapat"
+          aria-label={t("Bildirimi kapat", "Close notification")}
           className="h-fit rounded-full p-1 text-fg-muted hover:bg-surface-muted hover:text-fg focus-visible:outline-2 focus-visible:outline-primary pointer-coarse:-m-1 pointer-coarse:p-2"
         >
           <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -779,13 +780,13 @@ export interface ToastHistoryProps {
   surface?: "glass" | "strong";
 }
 
-const timeFormat = new Intl.DateTimeFormat("tr-TR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+const timeFormat = new Intl.DateTimeFormat(lang === "en" ? "en-US" : "tr-TR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
 
 /**
  * Kapanan bildirimlerin listesi (en yenisi üstte). Kaçırılan bir bildirim sonradan buradan okunur.
  * <ToastProvider> içinde kullanılır; o Provider'ın geçmişini gösterir.
  */
-export function ToastHistory({ className, title = "Bildirim geçmişi", surface = "glass" }: ToastHistoryProps) {
+export function ToastHistory({ className, title = t("Bildirim geçmişi", "Notification history"), surface = "glass" }: ToastHistoryProps) {
   const { entries, clear } = useToastHistory();
   return (
     <section aria-label={title} className={cn(surface === "strong" ? "glass-strong" : "glass", "flex w-full flex-col rounded-card", className)}>
@@ -799,11 +800,11 @@ export function ToastHistory({ className, title = "Bildirim geçmişi", surface 
           disabled={!entries.length}
           className="-mx-2 -my-1.5 rounded-control px-2 py-1.5 text-xs text-primary hover:underline disabled:cursor-not-allowed disabled:text-fg-muted disabled:no-underline"
         >
-          Temizle
+          {t("Temizle", "Clear")}
         </button>
       </header>
       {entries.length === 0 ? (
-        <p className="px-4 py-3 text-sm text-fg-muted">Henüz kapanan bildirim yok.</p>
+        <p className="px-4 py-3 text-sm text-fg-muted">{t("Henüz kapanan bildirim yok.", "No closed notifications yet.")}</p>
       ) : (
         <ol className="flex max-h-64 flex-col divide-y divide-border overflow-y-auto">
           {entries.map((e) => (
@@ -863,7 +864,9 @@ export function ToastHistoryButton({ className }: ToastHistoryButtonProps) {
     return () => document.removeEventListener("pointerdown", onDown);
   }, [open]);
 
-  const label = unread ? `Bildirim geçmişi, ${unread} kaçırılan bildirim` : "Bildirim geçmişi";
+  const label = unread
+    ? t(`Bildirim geçmişi, ${unread} kaçırılan bildirim`, `Notification history, ${unread} missed`)
+    : t("Bildirim geçmişi", "Notification history");
   return (
     <div
       ref={wrapRef}

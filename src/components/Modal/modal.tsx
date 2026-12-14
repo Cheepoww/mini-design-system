@@ -1,6 +1,7 @@
 import { useEffect, useId } from "react";
 import type { ReactNode } from "react";
 import { cn } from "../../lib/cn";
+import { t } from "../../lib/i18n";
 import { IconButton } from "../Button/Button";
 
 export type ModalSize = "sm" | "md" | "lg";
@@ -100,7 +101,7 @@ export function Modal({
           </div>
 
           <IconButton
-            label="Kapat"
+            label={t("Kapat", "Close")}
             size="sm"
             onClick={onClose}
             icon={

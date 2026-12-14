@@ -1,5 +1,6 @@
 import type { HTMLAttributes, ReactNode, Ref } from "react";
 import { cn } from "../../lib/cn";
+import { t } from "../../lib/i18n";
 
 export type BadgeTone = "neutral" | "primary" | "success" | "warning" | "danger" | "info";
 export type BadgeVariant = "soft" | "solid" | "outline";
@@ -75,7 +76,7 @@ export function Badge({
   dot = false,
   icon,
   onRemove,
-  removeLabel = "Kaldır",
+  removeLabel = t("Kaldır", "Remove"),
   className,
   children,
   ref,

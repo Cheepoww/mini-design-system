@@ -1,6 +1,7 @@
 import { useId } from "react";
 import type { ReactNode, Ref, SelectHTMLAttributes } from "react";
 import { cn } from "../../lib/cn";
+import { t } from "../../lib/i18n";
 
 export type SelectSize = "sm" | "md" | "lg";
 
@@ -37,7 +38,7 @@ const sizeClasses: Record<SelectSize, string> = {
 export function Select({
   label,
   options,
-  placeholder = "Seçim yapınız...",
+  placeholder = t("Seçim yapınız...", "Select an option..."),
   hint,
   error,
   size = "md",

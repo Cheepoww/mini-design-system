@@ -147,3 +147,13 @@ describe("Başlık", () => {
     ]);
   });
 });
+
+describe("Dil anahtarı", () => {
+  it("başlıkta TR/EN anahtarı var; varsayılan Türkçe (kapalı)", () => {
+    renderApp();
+    const toggle = screen.getByRole("switch", { name: "English" });
+    expect(toggle).toHaveAttribute("aria-checked", "false");
+    expect(within(toggle).getByText("TR")).toBeInTheDocument();
+    expect(within(toggle).getByText("EN")).toBeInTheDocument();
+  });
+});

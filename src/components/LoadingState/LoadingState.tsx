@@ -1,5 +1,6 @@
 import type { CSSProperties, HTMLAttributes, ReactNode } from "react";
 import { cn } from "../../lib/cn";
+import { t } from "../../lib/i18n";
 import { Spinner } from "../Button/Button";
 
 /* ---------- Skeleton ---------- */
@@ -78,7 +79,7 @@ function SrOnly({ children }: { children: ReactNode }) {
  */
 export function LoadingState({
   variant = "spinner",
-  label = "Yükleniyor…",
+  label = t("Yükleniyor…", "Loading…"),
   hideLabel = false,
   size = "md",
   lines = 3,
